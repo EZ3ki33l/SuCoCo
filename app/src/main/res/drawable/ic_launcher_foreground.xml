@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portrait de Coco, réduit pour rester dans la zone visible (cercle) des icônes adaptatives. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/coco_profil"
+    android:inset="20%" />

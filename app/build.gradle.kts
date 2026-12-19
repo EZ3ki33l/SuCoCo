@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -9,15 +11,27 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "local.sudoku"
+        applicationId = "io.github.ez3ki33l.sudococo" // définitif une fois publié sur le Play Store
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
 
+    // keystore.properties (hors git) : storeFile, storePassword, keyAlias, keyPassword. Absent : le release n'est pas signé.
+    val keystoreProps = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+    signingConfigs {
+        if (!keystoreProps.isEmpty) create("release") {
+            storeFile = file(keystoreProps.getProperty("storeFile"))
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -25,6 +39,9 @@ android {
     }
 
     buildFeatures { compose = true }
+
+    // Les tests JVM touchent des classes Android (Application, SharedPreferences) qu'ils remplacent par des faux.
+    testOptions { unitTests.isReturnDefaultValues = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

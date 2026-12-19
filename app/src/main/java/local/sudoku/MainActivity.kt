@@ -17,14 +17,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(Modifier.fillMaxSize()) {
+            MaterialTheme(colorScheme = vm.theme.scheme, typography = ChibiTypography) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     BackHandler(vm.screen != Screen.Home) { vm.goHome() }
                     Box(Modifier.fillMaxSize()) {
+                        ChibiBackdrop()
                         when (val s = vm.screen) {
                             Screen.Home -> HomeScreen(vm)
                             Screen.Game -> GameScreen(vm)
                             Screen.Leaderboard -> LeaderboardScreen(vm)
+                            Screen.Rules -> RulesScreen(vm)
+                            Screen.Settings -> SettingsScreen(vm)
                             is Screen.Result -> ResultScreen(vm, s)
                         }
                     }
@@ -34,5 +37,5 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStart() { super.onStart(); vm.paused = false }
-    override fun onStop() { vm.paused = true; super.onStop() }
+    override fun onStop() { vm.pause(); super.onStop() }
 }
